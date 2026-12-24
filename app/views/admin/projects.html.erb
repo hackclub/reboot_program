@@ -118,16 +118,16 @@
 
   <div style="display: flex; justify-content: space-between; align-items: center; margin: 30px 0 12px;">
     <h2 style="margin: 0;">All Projects (Page <%= @current_page %> of <%= @total_pages %>)</h2>
-    <div style="display: flex; align-items: center; gap: 0.5rem;">
+    <form action="/admin/projects" style="display: flex; align-items: center; gap: 0.5rem;">
       <label for="status-filter" style="font-size: 14px; color: #666; font-weight: 600;">Filter:</label>
-      <select id="status-filter" style="padding: 8px 12px; border: 1px solid #ddd; border-radius: 4px; font-size: 14px; cursor: pointer;" onchange="window.location.href = this.value">
-        <option value="/admin/projects?page=1" <%= 'selected' if !@status_filter %>>All</option>
-        <option value="/admin/projects?status=approved&page=1" <%= 'selected' if @status_filter == 'approved' %>>Approved</option>
-        <option value="/admin/projects?status=in-review&page=1" <%= 'selected' if @status_filter == 'in-review' %>>In Review</option>
-        <option value="/admin/projects?status=pending&page=1" <%= 'selected' if @status_filter == 'pending' %>>Pending</option>
-        <option value="/admin/projects?status=rejected&page=1" <%= 'selected' if @status_filter == 'rejected' %>>Rejected</option>
+      <select id="status-filter" name="status" style="padding: 8px 12px; border: 1px solid #ddd; border-radius: 4px; font-size: 14px; cursor: pointer;" onchange="this.form.submit()">
+        <option value="" <%= 'selected' if !@status_filter %>>All</option>
+        <option value="approved" <%= 'selected' if @status_filter == 'approved' %>>Approved</option>
+        <option value="in-review" <%= 'selected' if @status_filter == 'in-review' %>>In Review</option>
+        <option value="pending" <%= 'selected' if @status_filter == 'pending' %>>Pending</option>
+        <option value="rejected" <%= 'selected' if @status_filter == 'rejected' %>>Rejected</option>
       </select>
-    </div>
+    </form>
   </div>
    
    <div class="admin-table">
@@ -268,9 +268,7 @@
   const journalContent = document.getElementById('journal-entries-content');
 
   function escapeHtml(text) {
-    const div = document.createElement('div');
-    div.textContent = text;
-    return div.innerHTML;
+    return String(text).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
   }
 
   function formatDate(dateStr) {
@@ -280,8 +278,8 @@
 
   function renderMarkdown(text) {
     let html = escapeHtml(text);
-    html = html.replace(/!\[([^\]]*)\]\(([^)]+)\)/g, '<img src="$2" alt="$1" style="max-width: 100%; border-radius: 4px; margin: 4px 0;">');
-    html = html.replace(/\[([^\]]+)\]\(([^)]+)\)/g, '<a href="$2" target="_blank">$1</a>');
+    html = html.replace(/!\[([^\]]*)\]\((https?:[^)]+)\)/gi, '<img src="$2" alt="$1" style="max-width: 100%; border-radius: 4px; margin: 4px 0;">');
+    html = html.replace(/\[([^\]]+)\]\((https?:[^)]+)\)/gi, '<a href="$2" target="_blank">$1</a>');
     html = html.replace(/\n/g, '<br>');
     return html;
   }

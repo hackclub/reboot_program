@@ -337,9 +337,7 @@
 
   // Escapes HTML to prevent XSS.
   function escapeHtml(text) {
-    const div = document.createElement('div');
-    div.textContent = text;
-    return div.innerHTML;
+    return String(text).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
   }
 
   // Loads journal entries from the API and renders them.
