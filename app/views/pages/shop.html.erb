@@ -285,7 +285,7 @@
               <div style="display: flex; justify-content: space-between; align-items: center; background: #f9f9f9; padding: 8px 12px; border-radius: 6px;">
                 <div style="flex: 1; min-width: 0;">
                   <span style="font-weight: 600; display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;"><%= suggestion.item_name %></span>
-                  <a href="<%= suggestion.item_link %>" target="_blank" rel="noopener" style="font-size: 0.85rem; color: #667eea; text-decoration: none; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: block;">View Link ↗</a>
+                  <a href="<%= http_url(suggestion.item_link) %>" target="_blank" rel="noopener" style="font-size: 0.85rem; color: #667eea; text-decoration: none; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: block;">View Link ↗</a>
                 </div>
                 <% status_colors = { "pending" => "#f0ad4e", "added" => "#5cb85c", "rejected" => "#d9534f" } %>
                 <span style="background: <%= status_colors[suggestion.status] || '#999' %>; color: white; padding: 2px 8px; border-radius: 4px; font-size: 0.8rem; font-weight: 600; text-transform: capitalize;">

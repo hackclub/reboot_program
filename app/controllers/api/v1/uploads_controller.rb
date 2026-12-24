@@ -13,7 +13,7 @@ class Api::V1::UploadsController < ApplicationController
 
     render json: { url: cdn_url }
   rescue CdnUploadService::InvalidFileError => e
-    render json: { error: e.message }, status: :unprocessable_entity
+    render json: { error: e.message }, status: :unprocessable_content
   rescue CdnUploadService::QuotaExceededError => e
     Rails.logger.error("CDN quota exceeded: #{e.message}")
     render json: { error: "Storage quota exceeded. Please contact support." }, status: :payment_required

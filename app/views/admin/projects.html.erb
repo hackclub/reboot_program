@@ -76,10 +76,10 @@
             <% end %>
             <div class="admin-row__links">
               <% if project.code_url.present? %>
-                <a href="<%= project.code_url %>" target="_blank" class="btn btn--ghost" onclick="event.stopPropagation();">View Code</a>
+                <a href="<%= http_url(project.code_url) %>" target="_blank" class="btn btn--ghost" onclick="event.stopPropagation();">View Code</a>
               <% end %>
               <% if project.playable_url.present? %>
-                <a href="<%= project.playable_url %>" target="_blank" class="btn btn--ghost" onclick="event.stopPropagation();">View Demo</a>
+                <a href="<%= http_url(project.playable_url) %>" target="_blank" class="btn btn--ghost" onclick="event.stopPropagation();">View Demo</a>
               <% end %>
               <a href="<%= admin_project_path(project) %>" class="btn btn--primary" onclick="event.stopPropagation();">Review Project</a>
             </div>

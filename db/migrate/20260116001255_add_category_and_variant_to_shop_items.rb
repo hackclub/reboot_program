@@ -6,6 +6,6 @@ class AddCategoryAndVariantToShopItems < ActiveRecord::Migration[8.0]
 
     add_index :shop_items, :category
     add_index :shop_items, :variant_key
-    add_index :shop_items, [:category, :variant_key], unique: true
+    add_index :shop_items, [ :category, :variant_key ], unique: true
   end
 end

@@ -20,7 +20,7 @@ class Api::V1::YswsController < ApplicationController
     if result[:success]
       render json: { success: true, data: result[:data] }
     else
-      render json: { error: result[:error] }, status: :unprocessable_entity
+      render json: { error: result[:error] }, status: :unprocessable_content
     end
   end
 

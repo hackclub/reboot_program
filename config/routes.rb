@@ -43,7 +43,6 @@ Rails.application.routes.draw do
   namespace :api do
     namespace :v1 do
       # Authentication
-      post "auth/token", to: "auth#token"
       get "auth/me", to: "auth#me"
 
       # YSWS submissions

@@ -44,7 +44,7 @@
         <div style="margin-bottom: 1rem;">
           <label style="display: block; font-weight: 600; margin-bottom: 4px; color: #999; font-size: 0.85rem;">Code URL</label>
           <% if @project.code_url.present? %>
-            <a href="<%= @project.code_url %>" target="_blank"><%= @project.code_url %></a>
+            <a href="<%= http_url(@project.code_url) %>" target="_blank"><%= @project.code_url %></a>
           <% else %>
             <span class="muted">—</span>
           <% end %>
@@ -53,7 +53,7 @@
         <div style="margin-bottom: 1rem;">
           <label style="display: block; font-weight: 600; margin-bottom: 4px; color: #999; font-size: 0.85rem;">Playable URL</label>
           <% if @project.playable_url.present? %>
-            <a href="<%= @project.playable_url %>" target="_blank"><%= @project.playable_url %></a>
+            <a href="<%= http_url(@project.playable_url) %>" target="_blank"><%= @project.playable_url %></a>
           <% else %>
             <span class="muted">—</span>
           <% end %>
@@ -62,7 +62,7 @@
         <div style="margin-bottom: 1rem;">
           <label style="display: block; font-weight: 600; margin-bottom: 4px; color: #999; font-size: 0.85rem;">Screenshot</label>
           <% if @project.screenshot_url.present? %>
-            <a href="<%= @project.screenshot_url %>" target="_blank">View Screenshot</a>
+            <a href="<%= http_url(@project.screenshot_url) %>" target="_blank">View Screenshot</a>
           <% else %>
             <span class="muted">—</span>
           <% end %>

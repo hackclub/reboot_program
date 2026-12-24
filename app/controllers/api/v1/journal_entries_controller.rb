@@ -25,7 +25,7 @@ class Api::V1::JournalEntriesController < ApplicationController
     if @entry.save
       render json: { journal_entry: entry_response(@entry) }, status: :created
     else
-      render json: { errors: @entry.errors.full_messages }, status: :unprocessable_entity
+      render json: { errors: @entry.errors.full_messages }, status: :unprocessable_content
     end
   end
 
@@ -34,7 +34,7 @@ class Api::V1::JournalEntriesController < ApplicationController
     if @entry.update(entry_params)
       render json: { journal_entry: entry_response(@entry) }
     else
-      render json: { errors: @entry.errors.full_messages }, status: :unprocessable_entity
+      render json: { errors: @entry.errors.full_messages }, status: :unprocessable_content
     end
   end
 

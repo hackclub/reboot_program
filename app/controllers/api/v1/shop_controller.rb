@@ -20,7 +20,7 @@ class Api::V1::ShopController < ApplicationController
     end
 
     if current_user.balance < item.cost
-      render json: { error: "Insufficient balance" }, status: :unprocessable_entity
+      render json: { error: "Insufficient balance" }, status: :unprocessable_content
       return
     end
 
@@ -39,7 +39,7 @@ class Api::V1::ShopController < ApplicationController
       new_balance: current_user.balance
     }, status: :created
   rescue ActiveRecord::RecordInvalid => e
-    render json: { error: e.message }, status: :unprocessable_entity
+    render json: { error: e.message }, status: :unprocessable_content
   end
 
   private

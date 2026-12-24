@@ -24,7 +24,7 @@ class Api::V1::ProjectsController < ApplicationController
     if @project.save
       render json: { project: project_response(@project) }, status: :created
     else
-      render json: { errors: @project.errors.full_messages }, status: :unprocessable_entity
+      render json: { errors: @project.errors.full_messages }, status: :unprocessable_content
     end
   end
 
@@ -34,7 +34,7 @@ class Api::V1::ProjectsController < ApplicationController
     if @project.update(project_params)
       render json: { project: project_response(@project) }
     else
-      render json: { errors: @project.errors.full_messages }, status: :unprocessable_entity
+      render json: { errors: @project.errors.full_messages }, status: :unprocessable_content
     end
   end
 
@@ -53,17 +53,17 @@ class Api::V1::ProjectsController < ApplicationController
   # Submits project for review (ships it).
   def request_review
     unless @project.can_request_review?
-      render json: { error: "Project cannot be shipped" }, status: :unprocessable_entity
+      render json: { error: "Project cannot be shipped" }, status: :unprocessable_content
       return
     end
 
     unless @project.ready_to_ship?
-      render json: { error: "Please fill in all required fields: description, code URL, playable URL, screenshot URL" }, status: :unprocessable_entity
+      render json: { error: "Please fill in all required fields: description, code URL, playable URL, screenshot URL" }, status: :unprocessable_content
       return
     end
 
     if @project.hours.to_f <= 0
-      render json: { error: "Project must have at least some hours logged before shipping" }, status: :unprocessable_entity
+      render json: { error: "Project must have at least some hours logged before shipping" }, status: :unprocessable_content
       return
     end
 
@@ -75,14 +75,14 @@ class Api::V1::ProjectsController < ApplicationController
   # Syncs hours from Hackatime for this project.
   def sync_hackatime
     unless @project.uses_hackatime?
-      render json: { error: "Project not linked to Hackatime" }, status: :unprocessable_entity
+      render json: { error: "Project not linked to Hackatime" }, status: :unprocessable_content
       return
     end
 
     if @project.sync_hackatime_hours!
       render json: { project: project_response(@project) }
     else
-      render json: { error: "Failed to sync hours from Hackatime" }, status: :unprocessable_entity
+      render json: { error: "Failed to sync hours from Hackatime" }, status: :unprocessable_content
     end
   end
 

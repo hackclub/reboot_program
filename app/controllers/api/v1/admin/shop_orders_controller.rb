@@ -42,7 +42,7 @@ class Api::V1::Admin::ShopOrdersController < ApplicationController
     end
 
     if @order.errors.any?
-      render json: { errors: @order.errors.full_messages }, status: :unprocessable_entity
+      render json: { errors: @order.errors.full_messages }, status: :unprocessable_content
     else
       render json: {
         order: order_response(@order),
