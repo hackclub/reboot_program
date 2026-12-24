@@ -186,16 +186,6 @@ class AdminController < ActionController::Base
     end
   end
 
-  # POST /admin/jobs/run_airtable_sync
-  # Enqueues all Airtable sync jobs to run immediately.
-  def run_airtable_sync
-    Airtable::UserSyncJob.perform_later
-    Airtable::ShopOrderSyncJob.perform_later
-    Airtable::ShopItemPullJob.perform_later
-
-    redirect_to admin_jobs_path, flash: { success: "All Airtable sync jobs enqueued" }
-  end
-
   SHOP_ITEMS = [
     { name: "Keyboard", variants: [
       { label: "Standard grant - Redragon K668", key: "standard", bolts: 500, grant: 50 },

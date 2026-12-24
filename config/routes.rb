@@ -28,7 +28,6 @@ Rails.application.routes.draw do
   get "admin/stats", to: "admin#stats", as: :admin_stats
   post "admin/jobs/:id/retry", to: "admin#retry_job", as: :admin_retry_job
   delete "admin/jobs/:id", to: "admin#discard_job", as: :admin_discard_job
-  post "admin/jobs/run_airtable_sync", to: "admin#run_airtable_sync", as: :admin_run_airtable_sync
 
   # OmniAuth callbacks (OmniAuth middleware handles POST /auth/:provider)
   get "auth/:provider/callback", to: "sessions#create"
