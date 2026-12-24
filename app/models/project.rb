@@ -53,23 +53,6 @@ class Project < ApplicationRecord
     true
   end
 
-   # Checks if project can be submitted for review.
-   # @return [Boolean] true if pending, rejected, or approved (for new hours)
-   def can_request_review?
-     status.in?(%w[pending rejected approved])
-   end
-
-  # Checks if project has all required fields to ship.
-  # @return [Boolean] true if all shipping fields are present
-  def ready_to_ship?
-    description.present? && code_url.present? && playable_url.present? && screenshot_url.present?
-  end
-
-  # Submits project for review.
-  def request_review!
-    update!(status: "in-review", submitted_at: Time.current)
-  end
-
    # Approves project with given hours and credits user's balance.
    # First approval sends to YSWS Airtable; re-approvals update existing record.
    # Awards CURRENCY_PER_HOUR (50) per approved hour delta.

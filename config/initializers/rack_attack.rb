@@ -10,16 +10,6 @@ class Rack::Attack
     client_ip(req)
   end
 
-  # Throttle YSWS submissions by user (10 per hour)
-  throttle("ysws/user", limit: 10, period: 1.hour) do |req|
-    if req.path == "/api/v1/ysws/submit" && req.post?
-      # Extract user from JWT if present
-      token = req.get_header("HTTP_AUTHORIZATION")&.split(" ")&.last
-      payload = JwtService.decode(token) if token
-      payload[:user_id] if payload
-    end
-  end
-
   # Block suspicious requests
   blocklist("block/bad-requests") do |req|
     # Block requests with suspicious patterns

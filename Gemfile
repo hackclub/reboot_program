@@ -51,7 +51,6 @@ end
 
 gem "norairrecord", "~> 0.5.1"
 gem "faraday", "~> 2.17"
-gem "faraday-multipart"
 
 # Authentication
 gem "jwt"

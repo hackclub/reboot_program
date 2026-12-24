@@ -1,9 +1,8 @@
 # API controller for project journal entries.
 class Api::V1::JournalEntriesController < ApplicationController
   before_action :authenticate_user!
-  before_action :check_shipping_deadline, only: [ :create, :update ]
   before_action :set_project
-  before_action :set_journal_entry, only: [ :show, :update, :destroy ]
+  before_action :set_journal_entry, only: [ :show, :destroy ]
 
   # GET /api/v1/projects/:project_id/journal_entries
   # Lists all journal entries for a project.
@@ -15,27 +14,6 @@ class Api::V1::JournalEntriesController < ApplicationController
   # GET /api/v1/projects/:project_id/journal_entries/:id
   def show
     render json: { journal_entry: entry_response(@entry) }
-  end
-
-  # POST /api/v1/projects/:project_id/journal_entries
-  # Creates a new journal entry.
-  def create
-    @entry = @project.journal_entries.build(entry_params)
-
-    if @entry.save
-      render json: { journal_entry: entry_response(@entry) }, status: :created
-    else
-      render json: { errors: @entry.errors.full_messages }, status: :unprocessable_content
-    end
-  end
-
-  # PATCH /api/v1/projects/:project_id/journal_entries/:id
-  def update
-    if @entry.update(entry_params)
-      render json: { journal_entry: entry_response(@entry) }
-    else
-      render json: { errors: @entry.errors.full_messages }, status: :unprocessable_content
-    end
   end
 
   # DELETE /api/v1/projects/:project_id/journal_entries/:id
@@ -61,10 +39,6 @@ class Api::V1::JournalEntriesController < ApplicationController
     @entry = @project.journal_entries.find(params[:id])
   rescue ActiveRecord::RecordNotFound
     render json: { error: "Journal entry not found" }, status: :not_found
-  end
-
-  def entry_params
-    params.require(:journal_entry).permit(:date, :hours, :content, :tools, media_urls: [])
   end
 
   def entry_response(entry)

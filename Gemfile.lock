@@ -107,8 +107,6 @@ GEM
       faraday-net_http (>= 2.0, < 3.6)
       json
       logger
-    faraday-multipart (1.2.0)
-      multipart-post (~> 2.0)
     faraday-net_http (3.5.0)
       net-http (~> 0.5)
     faraday-net_http_persistent (2.3.1)
@@ -152,7 +150,6 @@ GEM
     msgpack (1.8.8)
     multi_xml (0.9.1)
       bigdecimal (>= 3.1, < 5)
-    multipart-post (2.4.1)
     net-http (0.11.1)
       net-protocol (>= 0.3.0)
       uri (>= 0.11.1)
@@ -357,7 +354,6 @@ DEPENDENCIES
   debug
   dotenv-rails
   faraday (~> 2.17)
-  faraday-multipart
   jwt
   norairrecord (~> 0.5.1)
   omniauth (~> 2.1)

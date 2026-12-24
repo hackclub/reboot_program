@@ -461,6 +461,34 @@ a.project-row:hover {
 }
 
 /* Flash messages */
+.shop-closed {
+  margin: 4px 0 0 20px;
+  font-size: 24px;
+}
+
+.event-over {
+  position: relative;
+  z-index: 10;
+  padding: 10px 16px;
+  text-align: center;
+  font-size: 20px;
+  color: #fff;
+  background: #5c3a1e;
+}
+.event-over a {
+  color: inherit;
+  font-weight: 700;
+}
+[data-page="signin"] {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+}
+[data-page="signin"] .signin-page {
+  flex: 1;
+  height: auto;
+}
+
 .flash {
   padding: 12px 16px;
   border-radius: 8px;

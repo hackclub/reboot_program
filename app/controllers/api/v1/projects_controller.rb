@@ -1,8 +1,7 @@
 # API controller for user projects.
 class Api::V1::ProjectsController < ApplicationController
   before_action :authenticate_user!
-  before_action :check_shipping_deadline, only: [ :create, :update, :request_review ]
-  before_action :set_project, only: [ :show, :update, :destroy, :request_review, :sync_hackatime ]
+  before_action :set_project, only: [ :show, :destroy, :sync_hackatime ]
 
   # GET /api/v1/projects
   # Lists all projects for the current user.
@@ -16,28 +15,6 @@ class Api::V1::ProjectsController < ApplicationController
     render json: { project: project_response(@project) }
   end
 
-  # POST /api/v1/projects
-  # Creates a new project.
-  def create
-    @project = current_user.projects.build(project_params)
-
-    if @project.save
-      render json: { project: project_response(@project) }, status: :created
-    else
-      render json: { errors: @project.errors.full_messages }, status: :unprocessable_content
-    end
-  end
-
-  # PATCH /api/v1/projects/:id
-  # Updates a project.
-  def update
-    if @project.update(project_params)
-      render json: { project: project_response(@project) }
-    else
-      render json: { errors: @project.errors.full_messages }, status: :unprocessable_content
-    end
-  end
-
   # DELETE /api/v1/projects/:id
   def destroy
     if @project.status == "approved"
@@ -47,28 +24,6 @@ class Api::V1::ProjectsController < ApplicationController
 
     @project.destroy
     head :no_content
-  end
-
-  # POST /api/v1/projects/:id/request_review
-  # Submits project for review (ships it).
-  def request_review
-    unless @project.can_request_review?
-      render json: { error: "Project cannot be shipped" }, status: :unprocessable_content
-      return
-    end
-
-    unless @project.ready_to_ship?
-      render json: { error: "Please fill in all required fields: description, code URL, playable URL, screenshot URL" }, status: :unprocessable_content
-      return
-    end
-
-    if @project.hours.to_f <= 0
-      render json: { error: "Project must have at least some hours logged before shipping" }, status: :unprocessable_content
-      return
-    end
-
-    @project.request_review!
-    render json: { project: project_response(@project) }
   end
 
   # POST /api/v1/projects/:id/sync_hackatime
@@ -92,10 +47,6 @@ class Api::V1::ProjectsController < ApplicationController
     @project = current_user.projects.find(params[:id])
   rescue ActiveRecord::RecordNotFound
     render json: { error: "Project not found" }, status: :not_found
-  end
-
-  def project_params
-    params.require(:project).permit(:name, :description, :code_url, :playable_url, :screenshot_url, :hours, hackatime_project_names: [])
   end
 
   def project_response(project)

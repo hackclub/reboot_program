@@ -5,7 +5,10 @@
 
 <main class="container">
   <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
-    <h1 class="page-title" style="margin: 0;">Shop</h1>
+    <div>
+      <h1 class="page-title" style="margin: 0;">Shop</h1>
+      <p class="shop-closed">The shop is closed.</p>
+    </div>
     <a href="/purchases" class="btn btn--accent btn--accent-gradient btn--xl btn--pill btn--glow" style="display:inline-flex;align-items:center;gap:10px;">
       <span>Recent Purchases</span>
     </a>
@@ -35,11 +38,6 @@
             </button>
           </li>
         <% end %>
-        <li>
-          <button class="shop-category-item" id="suggest-something-btn" type="button" style="background: #f25f2c; color: white; border: none;">
-            <span class="shop-category-item__label">Suggest Something!</span>
-          </button>
-        </li>
       </ul>
     </aside>
 
@@ -167,50 +165,28 @@
                  '/images/signin/hackclub.svg'
                ) %>
               <% keyboard_bolts_map = { 'standard' => 500, 'quality' => 1100, 'advanced' => 1700, 'professional' => 2200, 'aula_f75' => 789, 'redragon_k580_vata' => 700 } %>
-              <% keyboard_grant_map = { 'standard' => 50, 'quality' => 110, 'advanced' => 170, 'professional' => 220, 'aula_f75' => 79, 'redragon_k580_vata' => 70 } %>
               <% mouse_bolts_map = { 'standard' => 300, 'quality' => 500, 'advanced' => 1000, 'professional' => 1600 } %>
-              <% mouse_grant_map = { 'standard' => 30, 'quality' => 50, 'advanced' => 100, 'professional' => 160 } %>
               <% monitor_bolts_map = { 'standard' => 500, 'quality' => 1100, 'advanced' => 1700, 'professional' => 2300 } %>
-              <% monitor_grant_map = { 'standard' => 50, 'quality' => 110, 'advanced' => 180, 'professional' => 230 } %>
               <% other_bolts_map = { 'standard' => 500, 'quality' => 1100, 'advanced' => 1700, 'professional' => 2300 } %>
-              <% headphones_grant_map = { 'razer_blackshark_v2_x' => 40, 'standard' => 50, 'quality' => 110, 'professional' => 240 } %>
               <% headphones_bolts_map = { 'razer_blackshark_v2_x' => 400, 'standard' => 500, 'quality' => 1100, 'professional' => 2400 } %>
-              <% webcam_grant_map = { 'standard' => 50, 'quality' => 140, 'professional' => 230 } %>
               <% webcam_bolts_map = { 'standard' => 500, 'quality' => 1400, 'professional' => 2300 } %>
-              <% desktop_accessories_grant_map = { 'millso_usb_microphone' => 16, 'wireless_microphone' => 18, 'tp_link_nano_ac600' => 18, 'laptop_cooling_pad' => 13, 'bambu_labs_a1_mini' => 219, 'bambu_labs_a1' => 299, 'tp_link_ac1200_router' => 35 } %>
               <% desktop_accessories_bolts_map = { 'millso_usb_microphone' => 160, 'wireless_microphone' => 180, 'tp_link_nano_ac600' => 180, 'laptop_cooling_pad' => 130, 'bambu_labs_a1_mini' => 2190, 'bambu_labs_a1' => 2990, 'tp_link_ac1200_router' => 350 } %>
-              <% chair_grant_map = { 'zunmos_gaming_chair' => 95, 'gtplayer_gaming_chair' => 130, 'razer_iskur_v2_x' => 300, 'corsair_t3_rush' => 350 } %>
               <% chair_bolts_map = { 'zunmos_gaming_chair' => 950, 'gtplayer_gaming_chair' => 1300, 'razer_iskur_v2_x' => 3000, 'corsair_t3_rush' => 3500 } %>
-              <% other_grant_map = { 'standard' => 50, 'quality' => 110, 'advanced' => 170, 'professional' => 230 } %>
               <% bolts_map = (cat == 'Keyboard' ? keyboard_bolts_map : (cat == 'Mouse' ? mouse_bolts_map : (cat == 'Monitor' ? monitor_bolts_map : (cat == 'Headphones' ? headphones_bolts_map : (cat == 'Webcam' ? webcam_bolts_map : (cat == 'Desktop Accessories' ? desktop_accessories_bolts_map : (cat == 'Chair' ? chair_bolts_map : other_bolts_map))))))) %>
-              <% grant_amount = (cat == 'Keyboard' ? keyboard_grant_map[key] : (cat == 'Mouse' ? mouse_grant_map[key] : (cat == 'Monitor' ? monitor_grant_map[key] : (cat == 'Headphones' ? headphones_grant_map[key] : (cat == 'Webcam' ? webcam_grant_map[key] : (cat == 'Desktop Accessories' ? desktop_accessories_grant_map[key] : (cat == 'Chair' ? chair_grant_map[key] : other_grant_map[key]))))))) || 0 %>
               <% base_bolts = bolts_map[key] || 0 %>
               <% price = base_bolts %>
-              <% desc_text = "This item provide a #{grant_amount}$ HCB card grant to spend on a #{cat}" %>
               <div class="shop-variant">
                 <div class="shop-variant__thumb">
                   <img src="<%= img_src %>" alt="<%= label_text %>">
                 </div>
                 <div class="shop-variant__name"><%= label_text %></div>
                 <div class="shop-variant__meta">
-                  <button type="button"
-                          class="shop-variant__priceBox price-btn"
-                          data-item-id="<%= item&.id %>"
-                          data-name="<%= cat %>"
-                          data-variant="<%= key %>"
-                          data-display="<%= label_text %>"
-                          data-price="<%= price %>"
-                          data-grant="<%= grant_amount %>"
-                          data-bolts="<%= base_bolts %>"
-                          data-img="<%= img_src %>"
-                          data-desc="<%= desc_text.to_s.gsub('\"','&quot;') %>">
+                  <div class="shop-variant__priceBox" style="cursor: default;">
                     <span class="shop-variant__price"><%= price %></span>
                     <img src="https://files.slack.com/files-pri/T09V59WQY1E-F0A793FGJ2V/bolt.png?pub_secret=7acc4044c5" alt="bolts" class="bolt-icon">
-                  </button>
+                  </div>
                   <span class="shop-variant__pill shop-variant__pill--<%= key %>"><%= label_text %></span>
                 </div>
-
-                <!-- Purchase action moved to modal -->
               </div>
             <% end %>
           </div>
@@ -220,142 +196,24 @@
       
     </section>
   </div>
-</main>
 
-<!-- Item Modal -->
-<div id="shop-item-modal" class="modal modal--hidden" data-user-balance="<%= @current_user.balance.to_i %>">
-  <div class="modal__backdrop"></div>
-  <div class="modal__content card">
-    <div class="modal__header">
-      <h3 id="shop-modal-title" class="modal__title">Item</h3>
-      <button type="button" class="modal__close" aria-label="Close">&times;</button>
-    </div>
-    <div class="shop-modal__body">
-      <img id="shop-modal-image" class="shop-modal__image" src="/images/signin/hackclub.svg" alt="item">
-      <p id="shop-modal-desc" class="shop-modal__desc muted">Description</p>
-      <div class="shop-modal__qty" style="display:flex;align-items:center;gap:8px;">
-         <label for="shop-modal-qty" class="muted">Quantity</label>
-         <input id="shop-modal-qty" type="number" min="1" max="10" step="1" value="1" style="width:80px;">
-       </div>
-       <div style="border-top: 1px solid #e0e0e0; padding-top: 12px; margin-top: 12px;">
-         <label for="shop-modal-shipping" class="muted" style="display:block;margin-bottom:8px;">Shipping/Tax (Optional)</label>
-         <div style="display:flex;align-items:center;gap:8px;">
-           <span style="font-size:0.9rem;color:#666;">$</span>
-           <input id="shop-modal-shipping" type="number" min="0" step="1" value="0" style="width:80px;padding:6px;border:1px solid #e0e0e0;border-radius:4px;">
-           <span style="font-size:0.9rem;color:#666;">(50 bolts = $5)</span>
-         </div>
-       </div>
-       <div class="shop-modal__price" style="margin-top:12px;">
-         <span id="shop-modal-price">0</span>
-         <img src="https://files.slack.com/files-pri/T09V59WQY1E-F0A793FGJ2V/bolt.png?pub_secret=7acc4044c5" alt="bolts" class="bolt-icon">
-       </div>
-      <div id="shop-modal-warning" style="display:none;background:#fdecea;border:1px solid #f5c2c7;color:#842029;padding:8px 12px;border-radius:8px;">
-        Not enough bolts to purchase. You need <strong><span id="shop-modal-shortage">0</span></strong> more.
-      </div>
-      <%= form_with url: purchase_path, method: :post, local: true, id: "shop-modal-form" do %>
-         <input type="hidden" name="item_id" id="shop-modal-item-id" value="">
-         <input type="hidden" name="category" id="shop-modal-category" value="">
-         <input type="hidden" name="variant" id="shop-modal-variant" value="">
-         <input type="hidden" name="quantity" id="shop-modal-quantity" value="1">
-         <input type="hidden" name="shipping_dollars" id="shop-modal-shipping-hidden" value="0">
-         <button id="shop-modal-buy" type="submit" class="btn btn--primary btn--block">Purchase</button>
-       <% end %>
-    </div>
-  </div>
-  <style>
-    .shop-modal__body { display: grid; gap: 12px; }
-    .shop-modal__image { width: 100%; height: 180px; border-radius: 10px; object-fit: cover; background: var(--paper-alt); }
-    .shop-modal__price { display: inline-flex; align-items: center; gap: 8px; background: #efd1a4; padding: 8px 12px; border-radius: 12px; width: fit-content; }
-  </style>
-</div>
-
-<div id="suggest-item-modal" class="modal modal--hidden" data-user-balance="<%= @current_user.balance.to_i %>">
-  <div class="modal__backdrop"></div>
-  <div class="modal__content card">
-    <div class="modal__header">
-      <h3 class="modal__title">Suggest an Item</h3>
-      <button type="button" class="modal__close" aria-label="Close">&times;</button>
-    </div>
-    <div class="suggest-modal__body">
-      <% if @item_suggestions.any? %>
-        <div class="suggest-modal__requests" style="margin-bottom: 1.5rem; border-bottom: 1px solid #e0e0e0; padding-bottom: 1rem;">
-          <h4 style="margin: 0 0 0.75rem; font-size: 0.95rem; color: #666;">Your Suggestions</h4>
-          <div style="display: flex; flex-direction: column; gap: 0.5rem; max-height: 150px; overflow-y: auto;">
-            <% @item_suggestions.each do |suggestion| %>
-              <div style="display: flex; justify-content: space-between; align-items: center; background: #f9f9f9; padding: 8px 12px; border-radius: 6px;">
-                <div style="flex: 1; min-width: 0;">
-                  <span style="font-weight: 600; display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;"><%= suggestion.item_name %></span>
-                  <a href="<%= http_url(suggestion.item_link) %>" target="_blank" rel="noopener" style="font-size: 0.85rem; color: #667eea; text-decoration: none; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: block;">View Link ↗</a>
-                </div>
-                <% status_colors = { "pending" => "#f0ad4e", "added" => "#5cb85c", "rejected" => "#d9534f" } %>
-                <span style="background: <%= status_colors[suggestion.status] || '#999' %>; color: white; padding: 2px 8px; border-radius: 4px; font-size: 0.8rem; font-weight: 600; text-transform: capitalize;">
-                  <%= suggestion.status %>
-                </span>
-              </div>
-            <% end %>
-          </div>
-        </div>
-      <% end %>
-
-      <%= form_with url: suggest_item_path, method: :post, local: true, id: "suggest-item-form" do %>
-        <div style="display: flex; flex-direction: column; gap: 1rem;">
-          <div>
-            <label style="display: block; font-weight: 600; margin-bottom: 0.5rem;">Item Name *</label>
-            <input type="text" name="item_name" placeholder="e.g. Logitech StreamCam" style="width: 100%; padding: 8px 12px; border: 1px solid #e0e0e0; border-radius: 6px; font-size: 0.9rem;" required>
-          </div>
-
-          <div>
-            <label style="display: block; font-weight: 600; margin-bottom: 0.5rem;">Item Link *</label>
-            <input type="url" name="item_link" placeholder="https://amazon.com/..." style="width: 100%; padding: 8px 12px; border: 1px solid #e0e0e0; border-radius: 6px; font-size: 0.9rem;" required>
-          </div>
-
-          <div style="background: #fff3e0; border: 1px solid #ffcc80; padding: 12px; border-radius: 8px; display: flex; align-items: center; gap: 8px;">
-            <img src="https://files.slack.com/files-pri/T09V59WQY1E-F0A793FGJ2V/bolt.png?pub_secret=7acc4044c5" alt="bolts" class="bolt-icon" style="width: 20px; height: 20px;">
-            <span style="font-weight: 600;">This will cost you 30 bolts</span>
-          </div>
-
-          <% if @current_user.balance < 30 %>
-            <div style="background: #fdecea; border: 1px solid #f5c2c7; color: #842029; padding: 8px 12px; border-radius: 8px;">
-              Not enough bolts! You need <strong><%= 30 - @current_user.balance.to_i %></strong> more.
+  <% if @item_suggestions.any? %>
+    <section class="card" style="margin-top: 1rem; padding: 1.5rem;">
+      <h2 class="shop-heading" style="margin: 0 0 0.75rem;">Your Suggestions</h2>
+      <div style="display: flex; flex-direction: column; gap: 0.5rem;">
+        <% @item_suggestions.each do |suggestion| %>
+          <div style="display: flex; justify-content: space-between; align-items: center; background: #f9f9f9; padding: 8px 12px; border-radius: 6px;">
+            <div style="flex: 1; min-width: 0;">
+              <span style="font-weight: 600; display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;"><%= suggestion.item_name %></span>
+              <a href="<%= http_url(suggestion.item_link) %>" target="_blank" rel="noopener" style="font-size: 0.85rem; color: #667eea; text-decoration: none; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: block;">View Link ↗</a>
             </div>
-            <button type="submit" class="btn btn--primary btn--block" disabled>Submit Suggestion</button>
-          <% else %>
-            <button type="submit" class="btn btn--primary btn--block">Submit Suggestion</button>
-          <% end %>
-        </div>
-      <% end %>
-    </div>
-  </div>
-</div>
-
-<script>
-  (function() {
-    const suggestBtn = document.getElementById('suggest-something-btn');
-    const suggestModal = document.getElementById('suggest-item-modal');
-    const suggestClose = suggestModal?.querySelector('.modal__close');
-    const suggestBackdrop = suggestModal?.querySelector('.modal__backdrop');
-
-    function openSuggestModal(e) {
-      e.stopPropagation();
-      if (suggestModal) {
-        suggestModal.classList.remove('modal--hidden');
-        suggestModal.querySelector('input')?.focus();
-      }
-    }
-
-    function closeSuggestModal() {
-      if (suggestModal) {
-        suggestModal.classList.add('modal--hidden');
-      }
-    }
-
-    suggestBtn?.addEventListener('click', openSuggestModal);
-    suggestClose?.addEventListener('click', closeSuggestModal);
-    suggestBackdrop?.addEventListener('click', closeSuggestModal);
-    document.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape' && suggestModal && !suggestModal.classList.contains('modal--hidden')) {
-        closeSuggestModal();
-      }
-    });
-  })();
-</script>
+            <% status_colors = { "pending" => "#f0ad4e", "added" => "#5cb85c", "rejected" => "#d9534f" } %>
+            <span style="background: <%= status_colors[suggestion.status] || '#999' %>; color: white; padding: 2px 8px; border-radius: 4px; font-size: 0.8rem; font-weight: 600; text-transform: capitalize;">
+              <%= suggestion.status %>
+            </span>
+          </div>
+        <% end %>
+      </div>
+    </section>
+  <% end %>
+</main>
