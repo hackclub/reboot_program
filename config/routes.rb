@@ -6,11 +6,7 @@ Rails.application.routes.draw do
   root "pages#home"
   get "signin", to: "pages#signin", as: :signin
   get "projects", to: "pages#projects", as: :projects
-  post "projects", to: "pages#create_project", as: :create_project
-  post "projects/:id/request_review", to: "pages#request_review", as: :request_project_review
   get "shop", to: "pages#shop", as: :shop
-  post "shop/purchase", to: "pages#purchase", as: :purchase
-  post "shop/suggest_item", to: "pages#suggest_item", as: :suggest_item
   get "purchases", to: "pages#purchases", as: :purchases
   get "faq", to: "pages#faq", as: :faq
   delete "signout", to: "pages#signout", as: :signout
@@ -43,30 +39,21 @@ Rails.application.routes.draw do
   namespace :api do
     namespace :v1 do
       # Authentication
-      post "auth/token", to: "auth#token"
       get "auth/me", to: "auth#me"
 
-      # YSWS submissions
-      post "ysws/submit", to: "ysws#submit"
-
       # Projects
-      resources :projects do
+      resources :projects, only: [ :index, :show, :destroy ] do
         member do
-          post :request_review
           post :sync_hackatime
         end
-        resources :journal_entries, only: [ :index, :show, :create, :update, :destroy ]
+        resources :journal_entries, only: [ :index, :show, :destroy ]
       end
-
-      # Uploads
-      post "uploads", to: "uploads#create"
 
       # Hackatime
       get "hackatime/projects", to: "hackatime#projects"
 
       # Shop
       get "shop/items", to: "shop#items"
-      post "shop/purchase", to: "shop#purchase"
 
       # Admin endpoints
       namespace :admin do

@@ -12,12 +12,12 @@ class Api::V1::Admin::ProjectsController < ApplicationController
     user_reason = params[:user_reason].to_s.strip
 
     if reason.blank?
-      render json: { error: "Hour justification is required" }, status: :unprocessable_entity
+      render json: { error: "Hour justification is required" }, status: :unprocessable_content
       return
     end
 
     unless @project.status.in?(%w[in-review pending rejected])
-      render json: { error: "Project cannot be reviewed in its current state" }, status: :unprocessable_entity
+      render json: { error: "Project cannot be reviewed in its current state" }, status: :unprocessable_content
       return
     end
 
@@ -31,12 +31,12 @@ class Api::V1::Admin::ProjectsController < ApplicationController
     user_reason = params[:user_reason].to_s.strip
 
     if user_reason.blank?
-      render json: { error: "User reason is required" }, status: :unprocessable_entity
+      render json: { error: "User reason is required" }, status: :unprocessable_content
       return
     end
 
     unless @project.status.in?(%w[in-review pending rejected])
-      render json: { error: "Project cannot be reviewed in its current state" }, status: :unprocessable_entity
+      render json: { error: "Project cannot be reviewed in its current state" }, status: :unprocessable_content
       return
     end
 
@@ -82,7 +82,7 @@ class Api::V1::Admin::ProjectsController < ApplicationController
     end
 
     if @project.errors.any?
-      render json: { errors: @project.errors.full_messages }, status: :unprocessable_entity
+      render json: { errors: @project.errors.full_messages }, status: :unprocessable_content
     else
       render json: {
         success: true,

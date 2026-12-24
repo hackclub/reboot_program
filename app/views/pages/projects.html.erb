@@ -16,11 +16,9 @@
             <div class="pill pill--time"><%= project.total_hours.round(1) %>h</div>
           </a>
         <% end %>
-        <button id="create-project-btn" class="btn btn--primary btn--block" style="margin-top: 8px;">+ New Project</button>
       <% else %>
         <div class="card" style="text-align: center; padding: 40px;">
           <p class="muted">No projects yet.</p>
-          <button id="create-project-btn" class="btn btn--primary" style="margin-top: 16px;">Create your first project</button>
         </div>
       <% end %>
     </aside>
@@ -30,12 +28,6 @@
         <header class="project-detail__header">
            <h2 class="project-detail__title"><%= @selected_project.name %></h2>
            <div class="project-detail__actions">
-              <button id="journal-btn" class="btn">Write Journal</button>
-             <% if @selected_project.status.in?(%w[pending rejected]) %>
-               <button id="edit-ship-btn" class="btn">Edit Ship</button>
-             <% else %>
-               <button class="btn" disabled>Edit Ship</button>
-             <% end %>
              <button id="delete-project-btn" class="btn" style="color: #dc3545; border-color: #dc3545;">Delete</button>
            </div>
          </header>
@@ -113,7 +105,7 @@
                     <% if @selected_project.journal_entries.any? %>
                       <p class="muted"><strong><%= @selected_project.journal_entries.count %> entries</strong></p>
                     <% else %>
-                      <p class="muted">No journal entries yet. <button type="button" id="quick-journal-btn" class="link-btn">Add one</button>.</p>
+                      <p class="muted">No journal entries.</p>
                     <% end %>
                   </div>
                 <% else %>
@@ -136,35 +128,6 @@
                 </div>
               <% end %>
             <% end %>
-
-            <div style="margin-top: 2rem;">
-               <% if @selected_project.can_request_review? %>
-                 <% if @selected_project.ready_to_ship? %>
-                   <%= form_with url: request_project_review_path(@selected_project), method: :post, local: true do %>
-                     <button type="submit" class="btn btn--accent btn--block">
-                       <% if @selected_project.status == 'rejected' %>
-                         Ship Again
-                       <% elsif @selected_project.status == 'approved' %>
-                         Ship New Hours
-                       <% else %>
-                         Ship It!
-                       <% end %>
-                     </button>
-                   <% end %>
-                 <% else %>
-                   <button class="btn btn--accent btn--block" disabled title="Fill in all required fields first">
-                     Ship It!
-                   </button>
-                   <p class="muted" style="font-size: 0.85rem; margin-top: 8px; text-align: center;">
-                     Complete all fields to ship: description, code URL, playable URL, screenshot URL
-                   </p>
-                 <% end %>
-               <% else %>
-                 <button class="btn btn--accent btn--block" disabled>
-                   <%= @selected_project.status == 'in-review' ? 'Shipped - Awaiting Review' : @selected_project.status.humanize %>
-                 </button>
-               <% end %>
-             </div>
 
             <div class="detail-group">
                <div class="detail-subtitle">Review History</div>
@@ -228,50 +191,13 @@
         </header>
         <div class="project-detail__content">
           <div class="detail-panel">
-            <p class="muted">Create a project to get started!</p>
+            <p class="muted">No projects to show.</p>
           </div>
         </div>
       <% end %>
     </section>
   </section>
 </main>
-
-<div id="journal-modal" class="modal modal--hidden">
-  <div class="modal__backdrop"></div>
-  <div class="modal__content card">
-    <header class="modal__header">
-      <h2 class="modal__title">New Journal Entry</h2>
-      <button type="button" class="modal__close" aria-label="Close">&times;</button>
-    </header>
-    <form class="form" id="journal-form">
-      <div class="form-group">
-        <label class="form__label" for="journal_date">Date *</label>
-        <input class="form__input" type="date" id="journal_date" required>
-      </div>
-      
-      <div class="form-group">
-        <label class="form__label" for="journal_hours">Hours Worked *</label>
-        <input class="form__input" type="number" id="journal_hours" min="0" step="0.5" required>
-      </div>
-      
-      <div class="form-group">
-        <label class="form__label" for="journal_content">What did you work on? * <span style="font-size: 0.85rem; color: #999;">(markdown supported - drag & drop images)</span></label>
-        <textarea class="form__input form__textarea" id="journal_content" rows="6" placeholder="Describe your progress... (drag & drop images here)" required style="min-height: 150px;"></textarea>
-        <div id="upload-status" style="font-size: 0.85rem; margin-top: 4px;"></div>
-      </div>
-      
-      <div class="form-group">
-        <label class="form__label" for="journal_tools">Tools/Languages Used</label>
-        <input class="form__input" type="text" id="journal_tools" placeholder="e.g. React, Python, HTML/CSS">
-      </div>
-      
-      <div style="display: flex; gap: 0.5rem;">
-        <button type="button" class="btn btn--ghost modal__close-btn">Cancel</button>
-        <button type="button" class="btn btn--primary" id="journal-submit-btn">Save Journal Entry</button>
-      </div>
-    </form>
-  </div>
-</div>
 
 <div id="view-journal-modal" class="modal modal--hidden">
   <div class="modal__backdrop"></div>
@@ -285,91 +211,6 @@
     </div>
   </div>
 </div>
-
-<div id="create-project-modal" class="modal modal--hidden">
-  <div class="modal__backdrop"></div>
-  <div class="modal__content card">
-    <header class="modal__header">
-      <h2 class="modal__title">New Project</h2>
-      <button type="button" class="modal__close" aria-label="Close">&times;</button>
-    </header>
-    <%= form_with url: create_project_path, method: :post, local: true, class: "form" do |f| %>
-      <label class="form__label" for="project_name">Project Name *</label>
-      <input class="form__input" type="text" id="project_name" name="project[name]" required>
-
-      <label class="form__label" for="project_description">Description</label>
-      <textarea class="form__input form__textarea" id="project_description" name="project[description]" rows="3"></textarea>
-
-      <label class="form__label" for="project_code_url">Code URL</label>
-      <input class="form__input" type="url" id="project_code_url" name="project[code_url]" placeholder="https://github.com/...">
-
-      <label class="form__label" for="project_playable_url">Playable URL</label>
-      <input class="form__input" type="url" id="project_playable_url" name="project[playable_url]" placeholder="https://...">
-
-      <label class="form__label" for="project_hackatime">Link Hackatime Projects (optional)</label>
-      <select class="form__input" id="project_hackatime" name="project[hackatime_project_names][]" multiple>
-      </select>
-      <p class="muted" style="font-size: 0.8rem; margin-top: 4px;">Select multiple Hackatime projects. Hours will be summed from all linked projects.</p>
-
-      <button type="submit" class="btn btn--primary btn--block">Create Project</button>
-    <% end %>
-  </div>
-</div>
-
-<% if @selected_project&.status&.in?(%w[pending rejected]) %>
-<div id="edit-ship-modal" class="modal modal--hidden">
-  <div class="modal__backdrop"></div>
-  <div class="modal__content card">
-    <header class="modal__header">
-      <h2 class="modal__title">Edit Project</h2>
-      <button type="button" class="modal__close" aria-label="Close">&times;</button>
-    </header>
-    <form class="form" id="edit-ship-form">
-      <div class="form-group">
-        <label class="form__label" for="edit_project_name">Project Name *</label>
-        <input class="form__input" type="text" id="edit_project_name" value="<%= @selected_project.name %>" required>
-      </div>
-
-      <div class="form-group">
-        <label class="form__label" for="edit_project_description">Description</label>
-        <textarea class="form__input form__textarea" id="edit_project_description" rows="3"><%= @selected_project.description %></textarea>
-      </div>
-
-      <div class="form-group">
-        <label class="form__label" for="edit_project_code_url">Code URL</label>
-        <input class="form__input" type="url" id="edit_project_code_url" value="<%= @selected_project.code_url %>" placeholder="https://github.com/...">
-      </div>
-
-      <div class="form-group">
-        <label class="form__label" for="edit_project_playable_url">Playable URL</label>
-        <input class="form__input" type="url" id="edit_project_playable_url" value="<%= @selected_project.playable_url %>" placeholder="https://...">
-      </div>
-
-      <div class="form-group">
-        <label class="form__label" for="edit_project_screenshot_url">Screenshot URL</label>
-        <input class="form__input" type="url" id="edit_project_screenshot_url" value="<%= @selected_project.screenshot_url %>" placeholder="https://...">
-      </div>
-
-      <div class="form-group">
-        <label class="form__label" for="edit_project_hackatime">Link Hackatime Projects</label>
-        <select class="form__input" id="edit_project_hackatime" multiple>
-          <% if @selected_project.hackatime_project_names.present? %>
-            <% @selected_project.hackatime_project_names.each do |name| %>
-              <option value="<%= name %>" selected><%= name %></option>
-            <% end %>
-          <% end %>
-        </select>
-        <p class="muted" style="font-size: 0.8rem; margin-top: 4px;">Select multiple Hackatime projects. Hours will be summed from all linked projects.</p>
-      </div>
-
-      <div style="display: flex; gap: 0.5rem;">
-        <button type="button" class="btn btn--ghost modal__close-btn">Cancel</button>
-        <button type="submit" class="btn btn--primary" id="edit-ship-submit-btn">Save Changes</button>
-      </div>
-    </form>
-  </div>
-</div>
-<% end %>
 
 <style>
   .link-btn {
@@ -435,23 +276,6 @@
     margin: 0.5rem 0 0 0 !important;
   }
 
-  .form-group {
-    margin-bottom: 1rem;
-  }
-
-  .form-group label {
-    display: block;
-    margin-bottom: 0.5rem;
-    font-weight: 600;
-    font-size: 0.9rem;
-    color: #1f2430;
-  }
-
-  .form-group input,
-  .form-group textarea {
-    width: 100% !important;
-  }
-
   .delete-journal-btn {
     background: #ff4757;
     color: white;
@@ -477,149 +301,12 @@
 <script>
   const PROJECT_ID = <%= @selected_project&.id || 'null' %>;
   
-  // Journal Modal handlers
-  const journalBtn = document.getElementById('journal-btn');
-  const quickJournalBtn = document.getElementById('quick-journal-btn');
-  const journalModal = document.getElementById('journal-modal');
-  const journalForm = document.getElementById('journal-form');
-  const journalSubmitBtn = document.getElementById('journal-submit-btn');
   const journalEntriesList = document.getElementById('journal-entries-list');
-  
-  function openJournalModal() {
-    journalModal?.classList.remove('modal--hidden');
-    document.getElementById('journal_date').valueAsDate = new Date();
-  }
-  
-  function closeJournalModal() {
-    journalModal?.classList.add('modal--hidden');
-    journalForm?.reset();
-  }
-  
-  journalBtn?.addEventListener('click', openJournalModal);
-  quickJournalBtn?.addEventListener('click', openJournalModal);
-  
-  journalModal?.querySelectorAll('.modal__close, .modal__close-btn').forEach(btn => {
-    btn.addEventListener('click', closeJournalModal);
-  });
-  
-  journalModal?.querySelector('.modal__backdrop')?.addEventListener('click', closeJournalModal);
-
-  const contentTextarea = document.getElementById('journal_content');
-  const uploadStatus = document.getElementById('upload-status');
-
-  const ALLOWED_TYPES = ['image/png', 'image/jpeg', 'video/mp4', 'video/x-msvideo', 'video/quicktime'];
-  const MAX_FILE_SIZE = 50 * 1024 * 1024;
-
-  function isValidFile(file) {
-    const extension = file.name.toLowerCase().split('.').pop();
-    const validExtensions = ['png', 'jpg', 'jpeg', 'mp4', 'avi', 'mov'];
-    return ALLOWED_TYPES.includes(file.type) && validExtensions.includes(extension) && file.size <= MAX_FILE_SIZE;
-  }
-
-  async function uploadFile(file) {
-    const formData = new FormData();
-    formData.append('file', file);
-
-    const response = await fetch('/api/v1/uploads', {
-      method: 'POST',
-      headers: {
-        'X-CSRF-Token': document.querySelector('meta[name="csrf-token"]')?.content
-      },
-      credentials: 'same-origin',
-      body: formData
-    });
-
-    if (!response.ok) {
-      const data = await response.json();
-      throw new Error(data.error || 'Upload failed');
-    }
-
-    const data = await response.json();
-    return data.url;
-  }
-
-  function insertTextAtCursor(textarea, text) {
-    const start = textarea.selectionStart;
-    const end = textarea.selectionEnd;
-    const before = textarea.value.substring(0, start);
-    const after = textarea.value.substring(end);
-    textarea.value = before + text + after;
-    textarea.selectionStart = textarea.selectionEnd = start + text.length;
-    textarea.focus();
-  }
-
-  async function handleFileDrop(files) {
-    const validFiles = Array.from(files).filter(isValidFile);
-    
-    if (validFiles.length === 0) {
-      uploadStatus.innerHTML = '<span style="color: #dc3545;">Invalid file type. Allowed: PNG, JPG, MP4, AVI, MOV (max 50MB)</span>';
-      setTimeout(() => { uploadStatus.innerHTML = ''; }, 3000);
-      return;
-    }
-
-    for (const file of validFiles) {
-      const isVideo = file.type.startsWith('video/');
-      const placeholder = isVideo ? `![Uploading ${file.name}...]()` : `![Uploading ${file.name}...]()`;
-      insertTextAtCursor(contentTextarea, placeholder);
-      uploadStatus.innerHTML = `<span style="color: #666;">Uploading ${file.name}...</span>`;
-
-      try {
-        const url = await uploadFile(file);
-        const markdown = isVideo ? `[${file.name}](${url})` : `![${file.name}](${url})`;
-        contentTextarea.value = contentTextarea.value.replace(placeholder, markdown);
-        uploadStatus.innerHTML = `<span style="color: #28a745;">Uploaded ${file.name}</span>`;
-      } catch (error) {
-        contentTextarea.value = contentTextarea.value.replace(placeholder, '');
-        uploadStatus.innerHTML = `<span style="color: #dc3545;">Failed: ${error.message}</span>`;
-      }
-    }
-
-    setTimeout(() => { uploadStatus.innerHTML = ''; }, 3000);
-  }
-
-  contentTextarea?.addEventListener('dragover', (e) => {
-    e.preventDefault();
-    contentTextarea.style.borderColor = '#f25f2c';
-    contentTextarea.style.background = '#fff5f0';
-  });
-
-  contentTextarea?.addEventListener('dragleave', (e) => {
-    e.preventDefault();
-    contentTextarea.style.borderColor = '';
-    contentTextarea.style.background = '';
-  });
-
-  contentTextarea?.addEventListener('drop', (e) => {
-    e.preventDefault();
-    contentTextarea.style.borderColor = '';
-    contentTextarea.style.background = '';
-    if (e.dataTransfer.files.length > 0) {
-      handleFileDrop(e.dataTransfer.files);
-    }
-  });
-
-  contentTextarea?.addEventListener('paste', (e) => {
-    const items = e.clipboardData?.items;
-    if (!items) return;
-
-    const files = [];
-    for (const item of items) {
-      if (item.kind === 'file') {
-        const file = item.getAsFile();
-        if (file) files.push(file);
-      }
-    }
-
-    if (files.length > 0) {
-      e.preventDefault();
-      handleFileDrop(files);
-    }
-  });
 
   function renderMarkdown(text) {
     let html = escapeHtml(text);
-    html = html.replace(/!\[([^\]]*)\]\(([^)]+)\)/g, '<img src="$2" alt="$1" style="max-width: 100%; border-radius: 4px; margin: 4px 0;">');
-    html = html.replace(/\[([^\]]+)\]\(([^)]+)\)/g, '<a href="$2" target="_blank">$1</a>');
+    html = html.replace(/!\[([^\]]*)\]\((https?:[^)]+)\)/gi, '<img src="$2" alt="$1" style="max-width: 100%; border-radius: 4px; margin: 4px 0;">');
+    html = html.replace(/\[([^\]]+)\]\((https?:[^)]+)\)/gi, '<a href="$2" target="_blank">$1</a>');
     html = html.replace(/\n/g, '<br>');
     return html;
   }
@@ -671,8 +358,7 @@
       const entries = data.journal_entries || [];
       
       if (entries.length === 0) {
-        journalEntriesList.innerHTML = '<p class="muted">No journal entries yet. <button type="button" id="quick-journal-btn" class="link-btn">Add one</button>.</p>';
-        document.getElementById('quick-journal-btn')?.addEventListener('click', openJournalModal);
+        journalEntriesList.innerHTML = '<p class="muted">No journal entries.</p>';
       } else {
         journalEntriesList.innerHTML = entries.map(renderJournalEntry).join('');
         attachDeleteHandlers();
@@ -761,93 +447,8 @@
     viewJournalModal?.classList.add('modal--hidden');
   });
 
-  // Submits a new journal entry to the API.
-  journalSubmitBtn?.addEventListener('click', async (e) => {
-    e.preventDefault();
-    
-    const date = document.getElementById('journal_date').value;
-    const hours = document.getElementById('journal_hours').value;
-    const content = document.getElementById('journal_content').value;
-    const tools = document.getElementById('journal_tools').value;
-    
-    if (!date || !hours || !content) {
-      alert('Please fill in all required fields.');
-      return;
-    }
-    
-    journalSubmitBtn.disabled = true;
-    journalSubmitBtn.textContent = 'Saving...';
-    
-    try {
-      const response = await fetch(`/api/v1/projects/${PROJECT_ID}/journal_entries`, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'Accept': 'application/json',
-          'X-CSRF-Token': document.querySelector('meta[name="csrf-token"]')?.content
-        },
-        credentials: 'same-origin',
-        body: JSON.stringify({
-          journal_entry: { date, hours: parseFloat(hours), content, tools }
-        })
-      });
-      
-      if (response.ok) {
-        journalForm?.reset();
-        closeJournalModal();
-        loadJournalEntries();
-        window.location.reload();
-      } else {
-        const data = await response.json();
-        alert(data.errors?.join(', ') || 'Failed to save journal entry.');
-      }
-    } catch (error) {
-      console.error('Failed to save journal entry:', error);
-      alert('Failed to save journal entry. Please try again.');
-    } finally {
-      journalSubmitBtn.disabled = false;
-      journalSubmitBtn.textContent = 'Save Journal Entry';
-    }
-  });
-
   // Load entries on page load.
   document.addEventListener('DOMContentLoaded', loadJournalEntries);
-
-  // Hackatime dropdown population
-  const hackatimeSelect = document.getElementById('project_hackatime');
-  
-  async function loadHackatimeProjects() {
-    if (!hackatimeSelect) return;
-    
-    try {
-      const response = await fetch('/api/v1/hackatime/projects', {
-        headers: { 'Accept': 'application/json' },
-        credentials: 'same-origin'
-      });
-      
-      if (!response.ok) return;
-      
-      const data = await response.json();
-      const projects = data.projects || [];
-      
-      if (projects.length === 0 && data.error) {
-        const opt = document.createElement('option');
-        opt.disabled = true;
-        opt.textContent = data.error;
-        hackatimeSelect.appendChild(opt);
-        return;
-      }
-      
-      projects.forEach(p => {
-        const opt = document.createElement('option');
-        opt.value = p.name;
-        opt.textContent = `${p.name} (${p.hours}h)`;
-        hackatimeSelect.appendChild(opt);
-      });
-    } catch (error) {
-      console.error('Failed to load Hackatime projects:', error);
-    }
-  }
 
   // Sync Hackatime hours button
   const syncHackatimeBtn = document.getElementById('sync-hackatime-btn');
@@ -880,140 +481,10 @@
     }
   });
 
-  // Load Hackatime projects when create modal opens
-  const createProjectBtn = document.getElementById('create-project-btn');
-  const createProjectModal = document.getElementById('create-project-modal');
-  
-  createProjectBtn?.addEventListener('click', () => {
-    createProjectModal?.classList.remove('modal--hidden');
-    loadHackatimeProjects();
-  });
-  
-  createProjectModal?.querySelectorAll('.modal__close').forEach(btn => {
-    btn.addEventListener('click', () => createProjectModal?.classList.add('modal--hidden'));
-  });
-  
-  createProjectModal?.querySelector('.modal__backdrop')?.addEventListener('click', () => {
-    createProjectModal?.classList.add('modal--hidden');
-  });
-
-  // Edit Ship Modal
-  const editShipBtn = document.getElementById('edit-ship-btn');
-  const editShipModal = document.getElementById('edit-ship-modal');
-  const editShipForm = document.getElementById('edit-ship-form');
-
-  editShipBtn?.addEventListener('click', () => {
-    editShipModal?.classList.remove('modal--hidden');
-    loadEditHackatimeProjects();
-  });
-
-  // Loads Hackatime projects into the edit modal dropdown.
-  async function loadEditHackatimeProjects() {
-    const select = document.getElementById('edit_project_hackatime');
-    if (!select) return;
-    
-    // Check if already loaded by looking for a data attribute
-    if (select.dataset.loaded) return;
-    
-    try {
-      const response = await fetch('/api/v1/hackatime/projects', {
-        headers: { 'Accept': 'application/json' },
-        credentials: 'same-origin'
-      });
-      
-      if (!response.ok) return;
-      
-      const data = await response.json();
-      const projects = data.projects || [];
-      
-      // Get currently selected values
-      const selectedValues = new Set(Array.from(select.selectedOptions).map(opt => opt.value));
-      
-      projects.forEach(p => {
-        const existingOpt = select.querySelector(`option[value="${p.name}"]`);
-        if (existingOpt) {
-          // Update existing option with hours
-          existingOpt.textContent = `${p.name} (${p.hours}h)`;
-          return;
-        }
-        
-        const opt = document.createElement('option');
-        opt.value = p.name;
-        opt.textContent = `${p.name} (${p.hours}h)`;
-        // Keep it selected if it was already selected
-        if (selectedValues.has(p.name)) {
-          opt.selected = true;
-        }
-        select.appendChild(opt);
-      });
-      
-      // Mark as loaded
-      select.dataset.loaded = true;
-    } catch (error) {
-      console.error('Failed to load Hackatime projects:', error);
-    }
-  }
-
-  editShipModal?.querySelectorAll('.modal__close, .modal__close-btn').forEach(btn => {
-    btn.addEventListener('click', () => editShipModal?.classList.add('modal--hidden'));
-  });
-
-  editShipModal?.querySelector('.modal__backdrop')?.addEventListener('click', () => {
-    editShipModal?.classList.add('modal--hidden');
-  });
-
-  editShipForm?.addEventListener('submit', async (e) => {
-     e.preventDefault();
-     
-     const submitBtn = document.getElementById('edit-ship-submit-btn');
-     submitBtn.disabled = true;
-     submitBtn.textContent = 'Saving...';
-
-     const hackatimeSelect = document.getElementById('edit_project_hackatime');
-     const hackatimeProjectNames = Array.from(hackatimeSelect?.selectedOptions || []).map(opt => opt.value);
-     
-     const data = {
-       project: {
-         name: document.getElementById('edit_project_name').value,
-         description: document.getElementById('edit_project_description').value,
-         code_url: document.getElementById('edit_project_code_url').value,
-         playable_url: document.getElementById('edit_project_playable_url').value,
-         screenshot_url: document.getElementById('edit_project_screenshot_url').value,
-         hackatime_project_names: hackatimeProjectNames
-       }
-     };
-
-     try {
-       const response = await fetch(`/api/v1/projects/${PROJECT_ID}`, {
-         method: 'PATCH',
-         headers: {
-           'Content-Type': 'application/json',
-           'Accept': 'application/json',
-           'X-CSRF-Token': document.querySelector('meta[name="csrf-token"]')?.content
-         },
-         credentials: 'same-origin',
-         body: JSON.stringify(data)
-       });
-
-       if (response.ok) {
-         window.location.reload();
-       } else {
-         const result = await response.json();
-         alert(result.errors?.join(', ') || 'Failed to update project.');
-       }
-     } catch (error) {
-       console.error('Failed to update project:', error);
-       alert('Failed to update project. Please try again.');
-     } finally {
-       submitBtn.disabled = false;
-       submitBtn.textContent = 'Save Changes';
-     }
-   });
-
   const deleteProjectBtn = document.getElementById('delete-project-btn');
   const projectStatus = document.querySelector('[data-project-status]')?.dataset.projectStatus;
   
-  if (projectStatus === 'approved') {
+  if (deleteProjectBtn && projectStatus === 'approved') {
     deleteProjectBtn.disabled = true;
     deleteProjectBtn.title = 'Cannot delete approved projects';
     deleteProjectBtn.style.opacity = '0.5';

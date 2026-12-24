@@ -3,7 +3,7 @@ class SessionsController < ActionController::Base
   protect_from_forgery with: :exception, except: [ :create, :failure ]
 
   # GET /auth/hackclub/callback
-  # OmniAuth success callback - creates/updates user and logs them in.
+  # OmniAuth success callback - logs in existing users; signups are closed.
   def create
     auth = request.env["omniauth.auth"]
 
@@ -12,7 +12,14 @@ class SessionsController < ActionController::Base
       return
     end
 
-    user = find_or_create_user(auth)
+    user = User.find_by(provider: "hack_club", uid: auth.uid.to_s)
+
+    if user.nil?
+      redirect_to root_path, flash: { error: "Reboot is over, so signups are closed." }
+      return
+    end
+
+    update_user(user, auth)
     store_hca_token(user, auth)
 
     session[:user_id] = user.id
@@ -29,9 +36,8 @@ class SessionsController < ActionController::Base
 
   private
 
-  # Finds or creates a user from OmniAuth data.
-  def find_or_create_user(auth)
-    user = User.find_or_initialize_by(provider: "hack_club", uid: auth.uid.to_s)
+  # Refreshes a user's profile from OmniAuth data.
+  def update_user(user, auth)
     user.email = auth.info.email
     user.slack_id = auth.info.slack_id || auth.extra&.raw_info&.slack_id
     user.slack_username = auth.info.nickname || auth.info.name
@@ -39,7 +45,6 @@ class SessionsController < ActionController::Base
     user.last_name = auth.info.last_name || auth.extra&.raw_info&.last_name
     user.birthday = parse_birthday(auth.extra&.raw_info&.dig("identity", "birthday"))
     user.save!
-    user
   end
 
   # Parses birthday from various formats.

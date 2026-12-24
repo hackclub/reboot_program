@@ -116,7 +116,7 @@
               <%= suggestion.item_name %>
             </td>
             <td style="padding: 1rem;">
-              <a href="<%= suggestion.item_link %>" target="_blank" rel="noopener" style="color: #667eea; text-decoration: none;">View Link ↗</a>
+              <a href="<%= http_url(suggestion.item_link) %>" target="_blank" rel="noopener" style="color: #667eea; text-decoration: none;">View Link ↗</a>
             </td>
             <td style="padding: 1rem;">
               <select class="suggestion-status" data-suggestion-id="<%= suggestion.id %>" style="padding: 4px 8px; border-radius: 4px; font-size: 0.85rem; font-weight: 600; border: 1px solid #ddd;">

@@ -38,7 +38,7 @@ class Api::V1::Admin::UsersController < ApplicationController
     if @user.update(user_params)
       render json: { user: user_response(@user) }
     else
-      render json: { errors: @user.errors.full_messages }, status: :unprocessable_entity
+      render json: { errors: @user.errors.full_messages }, status: :unprocessable_content
     end
   end
 

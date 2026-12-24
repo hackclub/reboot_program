@@ -20,21 +20,11 @@ services:
   web:
     build: .
     ports:
-      - "3000:80"
+      - "3000:3000"
     environment:
       DATABASE_URL: postgres://postgres:${POSTGRES_PASSWORD:-postgres}@db:5432/ships_production
       RAILS_MASTER_KEY: ${RAILS_MASTER_KEY}
-    depends_on:
-      db:
-        condition: service_healthy
-
-  # Solid Queue worker for background jobs
-  worker:
-    build: .
-    command: ["bundle", "exec", "rails", "solid_queue:start"]
-    environment:
-      DATABASE_URL: postgres://postgres:${POSTGRES_PASSWORD:-postgres}@db:5432/ships_production
-      RAILS_MASTER_KEY: ${RAILS_MASTER_KEY}
+      SOLID_QUEUE_IN_PUMA: 1
     depends_on:
       db:
         condition: service_healthy
